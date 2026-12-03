@@ -81,7 +81,7 @@ WSGI_APPLICATION = 'localbody_portal.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DJANGO_DB_PATH', BASE_DIR / 'db.sqlite3'),
         # The importer writes while the site reads; wait for locks instead of failing.
         'OPTIONS': {'timeout': 30},
     }

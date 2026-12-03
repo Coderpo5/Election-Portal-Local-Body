@@ -42,8 +42,13 @@ python manage.py createsuperuser   # for /admin/
 Either load the bundled snapshot (fast, works offline):
 
 ```bash
-python manage.py loaddata results/fixtures/kerala_results.json.gz
+python -X utf8 manage.py loaddata results/fixtures/kerala_results.json.gz
 ```
+
+The snapshot holds all 14 districts, 1,199 local bodies, 23,573 wards and
+75,627 candidates. `-X utf8` is needed on Windows, where Python's default
+encoding cannot handle the Malayalam names. To refresh the snapshot after an
+import, run `python -X utf8 manage.py dumpdata results -o results/fixtures/kerala_results.json.gz`.
 
 or import live from the SEC TREND site:
 
@@ -66,6 +71,9 @@ python manage.py runserver
 ```
 
 Open http://127.0.0.1:8000/. The admin is at http://127.0.0.1:8000/admin/.
+
+Settings read from the environment: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` (`0` in production),
+`DJANGO_ALLOWED_HOSTS` (comma separated), `DJANGO_DB_PATH` (SQLite file) and `KERALA_TREND_BASE`.
 
 ### Tests
 
