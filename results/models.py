@@ -138,6 +138,7 @@ class Ward(models.Model):
         Party, null=True, blank=True, on_delete=models.SET_NULL, related_name='lead_wards'
     )
     lead_candidate = models.CharField(max_length=200, blank=True)
+    lead_candidate_ml = models.CharField('lead candidate (Malayalam)', max_length=200, blank=True)
     lead_votes = models.PositiveIntegerField(default=0)
     runner_candidate = models.CharField(max_length=200, blank=True)
     runner_votes = models.PositiveIntegerField(default=0)
@@ -175,6 +176,7 @@ class Ward(models.Model):
             return
         top = cands[0]
         self.lead_candidate = top.name
+        self.lead_candidate_ml = top.name_ml
         self.lead_votes = top.votes
         self.lead_party = top.party
         self.lead_front = top.effective_front or self.lead_front
@@ -192,6 +194,9 @@ class Candidate(models.Model):
     ward = models.ForeignKey(Ward, on_delete=models.CASCADE, related_name='candidates')
     serial_no = models.PositiveIntegerField(default=0)
     name = models.CharField(max_length=200)
+    name_ml = models.CharField(
+        'name (Malayalam)', max_length=200, blank=True, help_text='Name as published by the source.',
+    )
     party = models.ForeignKey(
         Party, null=True, blank=True, on_delete=models.SET_NULL, related_name='candidates'
     )
