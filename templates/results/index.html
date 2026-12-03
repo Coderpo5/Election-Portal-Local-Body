@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ election.commission_name }} - {{ election.state_name }} | {{ election.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'results/css/app.css' %}">
+</head>
+<body>
+  <div id="app">
+    <div id="header"></div>
+    <main id="content" class="main-container">
+      <div class="spinner-container"><div class="spinner"></div></div>
+    </main>
+    <div id="footer"></div>
+  </div>
+  <button id="scroll-to-top" class="scroll-to-top-btn" title="Back to top" aria-label="Back to top">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+  <script>
+    window.APP_CONFIG = {
+      apiBase: "{% url 'results:index' %}api/",
+      adminUrl: "{% url 'admin:index' %}",
+      election: {
+        name: "{{ election.name|escapejs }}",
+        stateName: "{{ election.state_name|escapejs }}",
+        commissionName: "{{ election.commission_name|escapejs }}",
+        refreshSeconds: {{ election.refresh_seconds|default:120 }}
+      }
+    };
+  </script>
+  <script src="{% static 'results/js/app.js' %}"></script>
+</body>
+</html>
