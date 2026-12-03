@@ -116,3 +116,7 @@ Responses are cached for 10 seconds.
 - A ward is counted as uncontested when only one candidate stood.
 - Parties without a known front are assigned the front of the wards they won
   (when at least 90% agree). Correct any of them under **Parties** in the admin.
+- The source publishes candidate names only in Malayalam. The importer writes them
+  in English letters (`results/transliterate.py`), so spellings are approximate and
+  may differ from a candidate's own. The original is kept in `name_ml`, and search
+  accepts either script. Add preferred spellings to `NAMES` in that file.

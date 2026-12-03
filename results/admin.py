@@ -38,7 +38,7 @@ class LocalBodyAdmin(admin.ModelAdmin):
 class CandidateInline(admin.TabularInline):
     model = Candidate
     extra = 0
-    fields = ('serial_no', 'name', 'party', 'front', 'votes', 'rank')
+    fields = ('serial_no', 'name', 'name_ml', 'party', 'front', 'votes', 'rank')
     autocomplete_fields = ('party',)
 
 
@@ -75,7 +75,7 @@ class WardAdmin(admin.ModelAdmin):
 @admin.register(Candidate)
 class CandidateAdmin(admin.ModelAdmin):
     list_display = ('name', 'ward', 'party', 'votes', 'rank')
-    search_fields = ('name', 'ward__code', 'ward__local_body__name')
+    search_fields = ('name', 'name_ml', 'ward__code', 'ward__local_body__name')
     list_filter = ('party__front',)
     list_select_related = ('ward', 'ward__local_body', 'party')
     autocomplete_fields = ('ward', 'party')

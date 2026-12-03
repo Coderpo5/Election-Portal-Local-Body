@@ -382,6 +382,7 @@ def front_detail(request, code):
     if query:
         filtered = filtered.filter(
             Q(name__icontains=query) | Q(lead_candidate__icontains=query)
+            | Q(lead_candidate_ml__icontains=query)
             | Q(local_body__name__icontains=query) | Q(code__iexact=query)
         )
 
@@ -485,6 +486,7 @@ def search(request):
         return JsonResponse({'local_bodies': [], 'wards': []})
     lbs = (LocalBody.objects.filter(name__icontains=query).select_related('district')[:15])
     wards = (Ward.objects.filter(Q(name__icontains=query) | Q(lead_candidate__icontains=query)
+            | Q(lead_candidate_ml__icontains=query)
                                  | Q(code__iexact=query))
              .select_related('local_body', 'local_body__district', 'lead_front', 'lead_party')[:25])
     return JsonResponse({

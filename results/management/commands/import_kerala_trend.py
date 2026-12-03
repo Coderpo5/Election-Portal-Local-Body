@@ -23,6 +23,7 @@ from results.kerala_trend import (
 )
 from results.models import Candidate, District, Election, Front, LocalBody, Party, Ward
 from results.seed import UNKNOWN_FRONT_COLOR, ensure_fronts, ensure_parties
+from results.transliterate import to_english
 
 
 class Command(BaseCommand):
@@ -200,12 +201,13 @@ class Command(BaseCommand):
         )
         ward.local_body = lb
         ward.number = to_int(code[-3:])
-        ward.name = clean(row[5]).title()
+        ward.name = to_english(clean(row[5])).title()
         ward.status = status
         ward.lead_front = self.front(row[1])
-        ward.lead_candidate = clean(row[3])
+        ward.lead_candidate_ml = clean(row[3])
+        ward.lead_candidate = to_english(ward.lead_candidate_ml)
         ward.lead_votes = lead_votes
-        ward.runner_candidate = runner
+        ward.runner_candidate = to_english(runner)
         ward.runner_votes = to_int(row[9])
         if not ward.candidates_loaded:
             ward.candidate_count = (2 if runner else 1) if ward.lead_candidate else 0
@@ -234,10 +236,12 @@ class Command(BaseCommand):
             while serial in seen:  # guard against duplicate serials
                 serial += 1000
             seen.add(serial)
+            name = clean(f'{clean(row[2])} {clean(row[3])}')
             objs.append(Candidate(
                 ward=ward,
                 serial_no=serial,
-                name=clean(f'{clean(row[2])} {clean(row[3])}'),
+                name=to_english(name),
+                name_ml=name,
                 party=self.party(row[0]),
                 votes=to_int(row[4]),
                 rank=to_int(row[5]),

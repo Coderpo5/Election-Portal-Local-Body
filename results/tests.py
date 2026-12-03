@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from .api import leader_of
 from .models import Candidate, District, Election, Front, LocalBody, Party, Ward
+from .transliterate import to_english
 
 
 class ResultsDataMixin:
@@ -242,6 +243,27 @@ class ImporterTests(TestCase):
         self.run_import('--candidates')
         self.assertEqual(Ward.objects.count(), 2)
         self.assertEqual(Candidate.objects.count(), 2)
+
+
+class EnglishNameTests(ResultsDataMixin, TestCase):
+    def test_to_english(self):
+        for malayalam, english in [
+            ('കെ. സുരേഷ്', 'K. Suresh'),
+            ('ബെന്\u200dസി ആർ', 'Bency R'),  # old-style chillu
+            ('അഡ്വ. ജോർജ്ജ് തോമസ്', 'Adv. George Thomas'),
+            ('സിജി', 'Siji'),
+            ('കെപി രാജൻ', 'K P Rajan'),
+            ('നിർമ്മല', 'Nirmala'),
+            ('Anil Kumar', 'Anil Kumar'),
+            ('', ''),
+        ]:
+            with self.subTest(malayalam):
+                self.assertEqual(to_english(malayalam), english)
+
+    def test_original_name_is_searchable(self):
+        Ward.objects.filter(pk=self.m2.pk).update(lead_candidate_ml='ജയ')
+        data = self.get_json('api-search', q='ജയ')
+        self.assertEqual([w['code'] for w in data['wards']], ['M01001002'])
 
 
 class AdminTests(ResultsDataMixin, TestCase):
