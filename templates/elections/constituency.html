@@ -1,0 +1,17 @@
+{% extends 'elections/base.html' %}
+{% load numbers %}
+{% block title %}{{ seat.name }} ({{ seat.state }}) - {{ scope.election.year }}{% endblock %}
+{% block content %}
+{% include 'elections/_seat_header.html' with view='cards' %}
+<div class="candidates">
+  {% for candidate in candidates %}
+  <article class="candidate {{ candidate.status|lower }}" style="--party:{{ candidate.party.color }}">
+    <span class="avatar" aria-hidden="true">{% if candidate.is_nota %}&times;{% else %}{{ candidate.name|first }}{% endif %}</span>
+    <p class="result"><b>{{ candidate.status }}{% if uncontested %} unopposed{% endif %}</b>
+      {% if not uncontested %}<span>{{ candidate.votes|indian }}{% if candidate.gap is not None %} ({% if candidate.pk == seat.leader_id %}+{% else %}&minus;{% endif %}{{ candidate.gap|indian }}){% endif %}</span>{% endif %}</p>
+    <h2>{{ candidate.name }}</h2>
+    <p class="party">{{ candidate.party.name }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

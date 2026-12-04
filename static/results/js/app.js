@@ -121,6 +121,7 @@
           </a>
           <div class="header-center"><a class="commission-name" href="#/">Election Results</a></div>
           <div class="header-right">
+            <a class="portal-link" href="${esc(CONFIG.portalUrl || "/")}">All elections</a>
             <div class="refresh-timer">
               <span class="timer-label">Auto Refresh in:</span>
               <span class="timer-value" id="timer-value">${formatTime(state.remaining)}</span>
