@@ -4,6 +4,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
+from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase
 
 from .commons_maps import read_seats
@@ -105,7 +106,7 @@ class ImporterTests(TestCase):
             (24, 'Surat', 'Surat Winner'), (25, 'Navsari', 'Navsari Winner'), (26, 'Valsad', 'Valsad Winner')])
 
 
-class PageTests(TestCase):
+class SampleResults(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.kerala = State.objects.create(name='Kerala', slug='kerala')
@@ -130,10 +131,20 @@ class PageTests(TestCase):
         seat.update_result()
         return seat
 
+
+class PageTests(SampleResults):
     def test_home_and_assembly_list(self):
-        self.assertContains(self.client.get('/'), 'Lok Sabha 2024')
+        self.assertContains(self.client.get('/'), 'No votes are being counted')
         cards = self.client.get('/assembly/').context['cards']
         self.assertEqual([str(card['election']) for card in cards], ['Kerala 2026'])
+
+    def test_local_bodies(self):
+        page = self.client.get('/local-body/')
+        self.assertContains(page, 'href="/local-body/kerala/"')
+        self.assertEqual([state.name for state in page.context['states']], ['Kerala', 'Assam'])
+        self.assertContains(self.client.get('/local-body/assam/'), 'Coming soon')
+        self.assertTemplateUsed(self.client.get('/local-body/kerala/'), 'results/index.html')
+        self.assertEqual(self.client.get('/local-body/nowhere/').status_code, 404)
 
     def test_pages_work_without_data(self):
         Election.objects.all().delete()
@@ -172,3 +183,85 @@ class PageTests(TestCase):
         for url in ('/assembly/india/', '/assembly/assam/', '/parliament/nowhere/', '/parliament/india/1/',
                     '/assembly/kerala/99/', '/assembly/kerala/constituencies/?party=NOPE'):
             self.assertEqual(self.client.get(url).status_code, 404, url)
+
+    def test_rounds(self):
+        url = '/assembly/kerala/2/rounds/'
+        self.assertContains(self.client.get(url), 'No round has been counted yet')
+        self.assertContains(self.client.get('/parliament/kerala/1/rounds/'), 'not available')
+        red = self.counting.candidates.get(party=self.red)
+        red.round_votes, red.postal_votes = '10,20,30', 5
+        red.save()
+        self.assertEqual(red.votes, 65)
+        context = self.client.get(url).context
+        self.assertEqual((context['current'], context['totals']), (3, {'previous': 30, 'votes': 30, 'total': 60}))
+        self.assertEqual(self.client.get(url, {'round': 2}).context['totals']['votes'], 20)
+        self.assertEqual(self.client.get(url, {'round': 99}).context['current'], 3)
+
+    def test_home_follows_the_elections_under_way(self):
+        def start(kind, state=None, **fields):
+            Election.objects.update_or_create(
+                kind=kind, state=state, year=2026, defaults={'under_way': True, **fields})
+
+        def templates():
+            return [template.name for template in self.client.get('/').templates]
+
+        self.assertIn('elections/home.html', templates())
+        start('local', self.kerala)
+        self.assertIn('elections/home_local.html', templates())
+        start('parliament-bye')
+        self.assertIn('elections/bye_elections.html', templates())
+        start('assembly', self.kerala, counted_on='2026-05-04')
+        page = self.client.get('/')
+        self.assertContains(page, 'Trends &amp; Results May-2026')
+        self.assertEqual([tab['label'] for tab in page.context['tabs']], ['AC General Elections', 'PC Bye Elections'])
+        start('assembly', self.assam, counted_on='2026-05-02')
+        start('parliament', counted_on='2026-05-04')
+        page = self.client.get('/')
+        self.assertTemplateUsed(page, 'elections/home_parliament.html')
+        self.assertEqual([election.state for election in page.context['states']], [self.kerala])
+        self.assertEqual([election.state for election in page.context['counted_earlier']], [self.assam])
+
+
+class ElectionAdminTests(SampleResults):
+    url = '/admin/elections/election/'
+
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser('admin'))
+
+    def add(self, **data):
+        return self.client.post(f'{self.url}add/', {'under_way': 'on', **data})
+
+    def test_new_election_starts_with_the_previous_seats(self):
+        self.add(kind='assembly', state=self.kerala.pk, year=2031)
+        election = Election.objects.get(year=2031)
+        self.assertEqual([(seat.name, seat.declared, str(seat.previous_party)) for seat in election.constituencies.all()],
+                         [('Manjeshwar', False, 'RED'), ('Kasaragod', False, 'BLU')])
+        self.assertContains(self.client.get('/'), 'in progress')
+
+    def test_bye_election_seats(self):
+        self.assertContains(self.add(kind='assembly-bye', year=2027), 'Choose at least one seat')
+        parliament_seat = Constituency.objects.get(name='Kokrajhar')
+        self.assertContains(self.add(kind='assembly-bye', year=2027, seats=[parliament_seat.pk]), 'Choose only AC seats')
+
+        self.add(kind='assembly-bye', year=2027, seats=[self.won.pk])
+        election = Election.objects.get(kind='assembly-bye')
+        kept = election.constituencies.get()
+        self.assertContains(self.client.get('/'), 'Manjeshwar (1)')
+        self.assertEqual(self.client.get('/assembly-bye/kerala/1/').status_code, 200)
+
+        change = f'{self.url}{election.pk}/change/'
+        self.assertEqual(self.client.get(change).context['adminform'].form.initial['seats'], [self.won.pk])
+        self.client.post(change, {'year': 2027, 'seats': [self.won.pk, self.counting.pk]})
+        self.assertEqual(election.constituencies.count(), 2)
+        self.assertTrue(election.constituencies.filter(pk=kept.pk).exists())
+
+    def test_state_is_checked(self):
+        self.assertContains(self.add(kind='assembly', year=2031), 'Choose a state')
+        self.assertContains(self.add(kind='parliament', state=self.kerala.pk, year=2029), 'Leave the state empty')
+
+    def test_ticking_under_way_in_the_list(self):
+        election = Election.objects.get(kind='parliament')
+        self.client.post(self.url, {
+            'form-TOTAL_FORMS': 1, 'form-INITIAL_FORMS': 1, 'form-0-id': election.pk,
+            'form-0-under_way': 'on', '_save': 'Save'})
+        self.assertTemplateUsed(self.client.get('/'), 'elections/home_parliament.html')

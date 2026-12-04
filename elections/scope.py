@@ -20,7 +20,7 @@ class Scope:
     def find(cls, kind, area):
         """The latest election of this kind for a state or for India; 404 if there is none."""
         elections = Election.objects.filter(kind=kind)
-        if kind == Election.Kind.PARLIAMENT and area == INDIA:
+        if kind != Election.Kind.ASSEMBLY and area == INDIA:
             scope = cls(elections.first(), None)
         else:
             state = State.objects.filter(slug=area).first()
@@ -42,25 +42,22 @@ class Scope:
         return self.state.name if self.state else 'India'
 
     @property
-    def is_parliament(self):
-        return self.election.kind == Election.Kind.PARLIAMENT
-
-    @property
     def title(self):
-        house = 'Parliament (Lok Sabha)' if self.is_parliament else 'Legislative Assembly'
-        return f'General Election to {house}: Results {self.election.year}'
+        house = 'Parliament (Lok Sabha)' if self.election.is_parliament else 'Legislative Assembly'
+        prefix = 'Bye' if self.election.is_bye else 'General'
+        return f'{prefix} Election to {house}: Results {self.election.year}'
 
     @property
     def seat_type(self):
-        return 'Parliamentary Constituency' if self.is_parliament else 'Assembly Constituency'
+        return 'Parliamentary Constituency' if self.election.is_parliament else 'Assembly Constituency'
 
     @property
     def seat_code(self):
-        return 'PC' if self.is_parliament else 'AC'
+        return 'PC' if self.election.is_parliament else 'AC'
 
     @property
     def url(self):
-        return reverse('elections:overview', args=[self.election.kind, self.area])
+        return reverse('elections:overview', args=[self.election.kind, INDIA if self.election.is_bye else self.area])
 
     @property
     def constituencies_url(self):

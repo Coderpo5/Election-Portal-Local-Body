@@ -13,21 +13,22 @@
   {% if party or search or status %}<a href="{{ scope.constituencies_url }}">Show all</a>{% endif %}
 </form>
 <div class="scroll">
-  <table class="grid-table">
+  <table class="grid-table seat-table">
     <thead>
+      <tr><th colspan="9">Status Known For {{ known }} out of {{ total }} Constituencies</th></tr>
       <tr>
-        <th>Constituency</th><th>No.</th>{% if not scope.state %}<th>State</th>{% endif %}
-        <th>Leading Candidate</th><th>Leading Party</th><th>Trailing Candidate</th><th>Trailing Party</th><th>Margin</th><th>Status</th>
+        <th>Constituency</th><th>Const. No.</th>{% if not scope.state %}<th>State</th>{% endif %}
+        <th>Leading Candidate</th><th>Leading Party</th><th>Trailing Candidate</th><th>Trailing Party</th><th class="num">Margin</th><th>Status</th>
       </tr>
     </thead>
     <tbody>
       {% for seat in page %}
       <tr>
-        <td><a href="{{ seat.get_absolute_url }}">{{ seat.name }}</a></td><td>{{ seat.number }}</td>{% if not scope.state %}<td>{{ seat.state }}</td>{% endif %}
-        <td>{{ seat.leader.name|default:'-' }}</td><td>{{ seat.leader.party.name|default:'-' }}</td>
-        <td>{{ seat.runner_up.name|default:'-' }}</td><td>{{ seat.runner_up.party.name|default:'-' }}</td>
-        <td>{{ seat.margin|indian }}</td>
-        <td>{% if not seat.declared %}Counting{% elif seat.leader and not seat.runner_up %}Unopposed{% else %}Declared{% endif %}</td>
+        <td><a href="{{ seat.get_absolute_url }}">{{ seat.name|upper }}</a></td><td class="num">{{ seat.number }}</td>{% if not scope.state %}<td>{{ seat.state }}</td>{% endif %}
+        <td>{{ seat.leader.name|default:'-'|upper }}</td><td>{{ seat.leader.party.name|default:'-' }}</td>
+        <td>{{ seat.runner_up.name|default:'-'|upper }}</td><td>{{ seat.runner_up.party.name|default:'-' }}</td>
+        <td class="num">{{ seat.margin|indian }}</td>
+        <td>{% if not seat.declared %}Result Awaited{% elif seat.leader and not seat.runner_up %}Unopposed{% else %}Result Declared{% endif %}</td>
       </tr>
       {% empty %}
       <tr><td colspan="9">No constituencies found.</td></tr>

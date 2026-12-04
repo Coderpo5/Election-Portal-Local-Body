@@ -1,0 +1,18 @@
+{% extends 'elections/base.html' %}
+{% block content %}
+<h1 class="page-title">General Election to Parliamentary{% if states or counted_earlier %}/Assembly{% endif %} Constituencies: Trends &amp; Results {{ parliament.period }}</h1>
+<div class="frames">
+  <a class="frame frame-wide" href="{% url 'elections:overview' 'parliament' 'india' %}"><span><strong>Parliamentary Constituencies</strong><b>{{ parliament.constituencies.count }}</b></span></a>
+  {% for election in states %}
+  <a class="frame" href="{% url 'elections:overview' 'assembly' election.state.slug %}"><span><strong>{{ election.state }}</strong><b>{{ election.constituencies.count }}</b>Assembly Constituencies</span></a>
+  {% endfor %}
+  {% for election in byes %}
+  <a class="frame frame-bye" href="{% url 'elections:overview' election.kind 'india' %}"><span><strong>Bye Elections</strong><b>{{ election.constituencies.count }}</b>{% if election.is_parliament %}Parliamentary{% else %}Assembly{% endif %} Constituencies</span></a>
+  {% endfor %}
+</div>
+{% if counted_earlier %}
+<div class="frame-links">
+  {% for election in counted_earlier %}<a href="{% url 'elections:overview' 'assembly' election.state.slug %}">{{ election.state }}</a>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

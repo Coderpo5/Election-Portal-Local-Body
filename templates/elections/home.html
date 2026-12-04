@@ -1,45 +1,12 @@
 {% extends 'elections/base.html' %}
-{% load numbers %}
 {% block content %}
-<h1 class="page-title">Election Results</h1>
-<div class="cards cards-home">
-  {% if parliament %}
-    {% url 'elections:overview' 'parliament' 'india' as parliament_url %}
-    {% include 'elections/_election_card.html' with card=parliament heading='Parliament' seats_label=parliament.election url=parliament_url %}
-  {% endif %}
-  {% if assemblies %}
-  <article class="ribbon-card">
-    <h2>State Assembly</h2>
-    <div class="ribbon-body">
-      <p class="seat-count"><span>States with results</span><b>{{ assembly_count }}</b></p>
-      <table class="mini-table">
-        <thead><tr><th>State</th><th>Year</th></tr></thead>
-        <tbody>
-          {% for election in assemblies %}
-          <tr><td><a href="{% url 'elections:overview' 'assembly' election.state.slug %}">{{ election.state }}</a></td><td>{{ election.year }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <a class="details" href="{% url 'elections:assembly' %}">All states &rsaquo;</a>
-    </div>
-  </article>
-  {% endif %}
-  {% if local.total %}
-  <article class="ribbon-card">
-    <h2>Local Body</h2>
-    <div class="ribbon-body">
-      <p class="seat-count"><span>{{ local.election.state_name|title }} wards</span><b>{{ local.known|indian }}/{{ local.total|indian }}</b></p>
-      <table class="mini-table">
-        <thead><tr><th>Fronts</th><th>Leading</th><th>Won</th></tr></thead>
-        <tbody>
-          {% for front in local.fronts %}
-          <tr><td title="{{ front.name }}"><i class="dot" style="background:{{ front.color }}"></i>{{ front }}</td><td>{{ front.leading|indian }}</td><td>{{ front.won|indian }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <a class="details" href="{% url 'results:index' %}">Details &rsaquo;</a>
-    </div>
-  </article>
-  {% endif %}
+<div class="message">
+  <h1>No votes are being counted right now</h1>
+  <p>Live results will appear here when the next count begins. Until then, you can look through past results.</p>
+  <nav class="frame-links">
+    <a href="{% url 'elections:parliament' %}">Parliament</a>
+    <a href="{% url 'elections:assembly' %}">Assembly</a>
+    <a href="{% url 'elections:local-bodies' %}">Local Body</a>
+  </nav>
 </div>
 {% endblock %}

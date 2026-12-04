@@ -30,7 +30,7 @@
           {% for row in parties %}
           {% with code=row.party.code|urlencode:'' %}
           <tr>
-            <td><i class="dot" style="background:{{ row.party.color }}"></i>{{ row.party.name }} - {{ row.party }}</td>
+            <td>{{ row.party.name }} - {{ row.party }}</td>
             <td><a href="{{ scope.constituencies_url }}?party={{ code }}&amp;status=won">{{ row.won }}</a></td>
             <td><a href="{{ scope.constituencies_url }}?party={{ code }}&amp;status=leading">{{ row.leading }}</a></td>
             <td>{{ row.total }}</td>

@@ -5,14 +5,14 @@
 {% include 'elections/_seat_header.html' with view='votes' %}
 <div class="scroll">
   <table class="grid-table">
-    <thead><tr><th>S.N.</th><th>Candidate</th><th>Party</th><th>EVM Votes</th><th>Postal Votes</th><th>Total Votes</th><th>% of Votes</th></tr></thead>
+    <thead><tr><th class="center">S.N.</th><th>Candidate</th><th>Party</th><th class="num">EVM Votes</th><th class="num">Postal Votes</th><th class="num">Total Votes</th><th class="num">% of Votes</th></tr></thead>
     <tbody>
       {% for candidate in candidates %}
-      <tr><td>{{ forloop.counter }}</td><td>{{ candidate.name }}</td><td>{{ candidate.party.name }}</td>
-        <td>{{ candidate.evm_votes|indian }}</td><td>{{ candidate.postal_votes|indian }}</td><td>{{ candidate.votes|indian }}</td><td>{{ candidate.share|floatformat:2|default:'-' }}</td></tr>
+      <tr><td class="center">{{ forloop.counter }}</td><td>{{ candidate.name }}</td><td>{{ candidate.party.name }}</td>
+        <td class="num">{{ candidate.evm_votes|indian }}</td><td class="num">{{ candidate.postal_votes|indian }}</td><td class="num">{{ candidate.votes|indian }}</td><td class="num">{{ candidate.share|floatformat:2|default:'-' }}</td></tr>
       {% endfor %}
     </tbody>
-    <tfoot><tr><td></td><td>Total</td><td></td><td>{{ total_evm|indian }}</td><td>{{ total_postal|indian }}</td><td>{{ total|indian }}</td><td></td></tr></tfoot>
+    <tfoot><tr><td></td><td>Total</td><td></td><td class="num">{{ total_evm|indian }}</td><td class="num">{{ total_postal|indian }}</td><td class="num">{{ total|indian }}</td><td></td></tr></tfoot>
   </table>
 </div>
 {% endblock %}

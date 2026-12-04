@@ -1,0 +1,23 @@
+{% extends 'elections/base.html' %}
+{% block title %}{{ election }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Bye Election to {% if election.is_parliament %}Parliamentary{% else %}Assembly{% endif %} Constituencies: Trends &amp; Results {{ election.period }}</h1>
+{% include 'elections/_tabs.html' %}
+<div class="seat-boxes">
+  {% for seat in seats %}
+  <a class="seat-box" href="{{ seat.get_absolute_url }}"{% if seat.leader %} style="--party:{{ seat.leader.party.color }}"{% endif %}>
+    <span>
+      <strong>{{ seat.name }} ({{ seat.number }})</strong>
+      {{ seat.state }}
+      {% if seat.leader %}
+      <b class="{% if seat.declared %}won{% else %}leading{% endif %}">{% if seat.declared %}Won{% else %}Leading{% endif %}</b>
+      <em>{{ seat.leader.name }}</em>
+      {{ seat.leader.party.name }}
+      {% else %}
+      <b class="counting">Counting <i></i> in progress</b>
+      {% endif %}
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

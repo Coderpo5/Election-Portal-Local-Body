@@ -23,7 +23,7 @@
   const TYPE_SHORT = { "": "All", G: "Grama Panchayat", B: "Block Panchayat", D: "District Panchayat", M: "Municipality", C: "Corporation" };
 
   const state = {
-    type: localStorage.getItem(TYPE_KEY) || "",
+    type: new URLSearchParams(window.location.search).get("type") || localStorage.getItem(TYPE_KEY) || "",
     summary: null,          // last /api/summary/ response (for the current type)
     homeTab: "district",
     lbFilterDistrict: "all",

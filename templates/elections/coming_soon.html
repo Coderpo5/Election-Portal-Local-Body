@@ -1,0 +1,10 @@
+{% extends 'elections/base.html' %}
+{% block title %}{{ state }} - Local body results{% endblock %}
+{% block content %}
+<h1 class="page-title">General Elections to Local Bodies <span>{{ state }}</span></h1>
+<div class="message">
+  <h2>Coming soon</h2>
+  <p>Local body results for {{ state }} will be available here.</p>
+  <a href="{% url 'elections:local-bodies' %}">&lsaquo; All states</a>
+</div>
+{% endblock %}
