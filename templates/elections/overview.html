@@ -1,0 +1,93 @@
+{% extends 'elections/base.html' %}
+{% load static %}
+{% block title %}{{ scope.area_name }} - {{ scope.title }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ scope.title }}
+  <span><b>{{ scope.area_name }}</b> (Total {{ scope.seat_code }}: {{ seats|length }})</span>
+</h1>
+{% if states %}
+<p class="page-tools">
+  <select data-navigate aria-label="Select a state">
+    <option value="{% url 'elections:overview' 'parliament' 'india' %}">All India</option>
+    {% for state in states %}<option value="{% url 'elections:overview' 'parliament' state.slug %}"{% if state == scope.state %} selected{% endif %}>{{ state }}</option>{% endfor %}
+  </select>
+</p>
+{% endif %}
+
+<div class="party-tiles">
+  {% for row in parties|slice:':6' %}
+  <a href="{{ scope.constituencies_url }}?party={{ row.party.code|urlencode:'' }}" style="--party:{{ row.party.color }}" title="{{ row.party.name }}">{{ row.party }}<b>{{ row.total }}</b></a>
+  {% endfor %}
+</div>
+
+<div class="panels">
+  <section class="panel">
+    <h2>Party Wise Results</h2>
+    <div class="panel-body scroll">
+      <table class="party-table">
+        <thead><tr><th>Party</th><th>Won</th><th>Leading</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in parties %}
+          {% with code=row.party.code|urlencode:'' %}
+          <tr>
+            <td><i class="dot" style="background:{{ row.party.color }}"></i>{{ row.party.name }} - {{ row.party }}</td>
+            <td><a href="{{ scope.constituencies_url }}?party={{ code }}&amp;status=won">{{ row.won }}</a></td>
+            <td><a href="{{ scope.constituencies_url }}?party={{ code }}&amp;status=leading">{{ row.leading }}</a></td>
+            <td>{{ row.total }}</td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><td>Total</td><td>{{ totals.won }}</td><td>{{ totals.leading }}</td><td>{{ totals.total }}</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Constituency Wise Results
+      <select data-navigate aria-label="Select a constituency">
+        <option value="">Select Constituency</option>
+        {% for seat in seats %}<option value="{{ seat.get_absolute_url }}">{{ seat }}{% if not scope.state %} ({{ seat.state }}){% endif %}</option>{% endfor %}
+      </select>
+    </h2>
+    <div class="panel-body">
+      {% if scope.map_path %}
+      <div class="map" data-map="{% static scope.map_path %}" data-seats="map-seats">
+        <div class="map-view"></div>
+        <div class="map-controls">
+          <button type="button" data-zoom="1.5" aria-label="Zoom in">+</button>
+          <button type="button" data-zoom="reset">RESET</button>
+          <button type="button" data-zoom="0.667" aria-label="Zoom out">&minus;</button>
+        </div>
+      </div>
+      <ul class="legend">
+        {% for row in parties %}<li title="{{ row.party.name }}"><i class="dot" style="background:{{ row.party.color }}"></i>{{ row.party }} <b>{{ row.total }}</b></li>{% endfor %}
+        {% if totals.leading %}<li><i class="dot hatched"></i>counting in progress</li>{% endif %}
+      </ul>
+      <p class="undrawn" hidden>Not drawn on this map: </p>
+      {{ map_seats|json_script:'map-seats' }}
+      {% else %}
+      <p class="notice">There is no map for this state yet. Choose a constituency from the list above, or see all of them below.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Seats by Party</h2>
+    <div class="panel-body">
+      <figure class="chart" data-chart="half-doughnut" data-slices="seat-chart" data-center="{{ totals.total }}/{{ seats|length }}"></figure>
+      {% if majority %}<p class="chart-note">Majority: {{ majority }}</p>{% endif %}
+      {{ seat_chart|json_script:'seat-chart' }}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Party Wise Vote Share</h2>
+    <div class="panel-body">
+      <figure class="chart" data-chart="pie" data-slices="vote-chart"></figure>
+      {{ vote_chart|json_script:'vote-chart' }}
+    </div>
+  </section>
+</div>
+<a class="big-button" href="{{ scope.constituencies_url }}">All Constituencies at a glance &rsaquo;</a>
+{% endblock %}

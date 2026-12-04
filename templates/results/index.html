@@ -23,6 +23,7 @@
   <script>
     window.APP_CONFIG = {
       apiBase: "{% url 'results:index' %}api/",
+      portalUrl: "{% url 'elections:home' %}",
       adminUrl: "{% url 'admin:index' %}",
       election: {
         name: "{{ election.name|escapejs }}",

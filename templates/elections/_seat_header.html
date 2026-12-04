@@ -1,0 +1,12 @@
+{% load numbers %}
+<h1 class="page-title">{{ scope.title }}
+  <span>{{ scope.seat_type }} <a href="{{ scope.url }}">{{ seat }} <b>({{ seat.state }})</b></a></span>
+</h1>
+<div class="seat-bar">
+  <p>{% if seat.declared %}Result declared{% else %}Counting in progress{% endif %}{% if seat.turnout %}<br>Turnout {{ seat.turnout|floatformat:1 }}% of {{ seat.electors|indian }} voters{% endif %}</p>
+  {% if seat.previous_party %}<p class="previous" title="Winner at the previous general election">Previous winner: {{ seat.previous_party }}</p>{% endif %}
+  <nav>
+    <a href="{{ seat.get_absolute_url }}"{% if view == 'cards' %} aria-current="page"{% endif %}>Candidates</a>
+    <a href="{% url 'elections:votes' scope.election.kind seat.state.slug seat.number %}"{% if view == 'votes' %} aria-current="page"{% endif %}>Votes</a>
+  </nav>
+</div>

@@ -40,6 +40,8 @@ button, select, input { font-family: inherit; }
 .commission-state { font-size: 0.75rem; font-weight: 600; color: #eff3fc; letter-spacing: 0.08em; }
 .header-center { flex: 1; text-align: center; min-width: 0; }
 .commission-name { font-size: 1.3em; font-weight: 700; color: #fff; text-decoration: none; }
+.header-right { display: flex; align-items: center; gap: 1rem; }
+.portal-link { color: #fff; font-weight: 600; }
 .refresh-timer { background: #edf0f7; color: var(--primary); padding: 0.6rem 1.1rem; border-radius: var(--radius);
   font-weight: 600; font-size: 0.875rem; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem; box-shadow: var(--shadow); }
 .timer-value { color: var(--warm); font-weight: 700; font-size: 1rem; min-width: 50px; text-align: center; }

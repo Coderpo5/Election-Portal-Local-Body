@@ -1,0 +1,16 @@
+{% load numbers %}
+<article class="ribbon-card">
+  <h2>{{ heading }}</h2>
+  <div class="ribbon-body">
+    <p class="seat-count"><span>{{ seats_label }}</span><b>{{ card.known|indian }}/{{ card.total|indian }}</b></p>
+    <table class="mini-table">
+      <thead><tr><th>Parties</th><th>Leading</th><th>Won</th></tr></thead>
+      <tbody>
+        {% for row in card.parties %}
+        <tr><td title="{{ row.party.name }}"><i class="dot" style="background:{{ row.party.color }}"></i>{{ row.party }}</td><td>{{ row.leading }}</td><td>{{ row.won }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <a class="details" href="{{ url }}">Details &rsaquo;</a>
+  </div>
+</article>

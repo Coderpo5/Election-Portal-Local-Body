@@ -1,0 +1,17 @@
+{% extends 'elections/base.html' %}
+{% block title %}State assembly results{% endblock %}
+{% block content %}
+<h1 class="page-title">General Elections to State Legislative Assemblies</h1>
+<p class="page-tools">
+  <select data-navigate aria-label="Select a state">
+    <option value="">Select State</option>
+    {% for card in cards %}<option value="{% url 'elections:overview' 'assembly' card.election.state.slug %}">{{ card.election.state }}</option>{% endfor %}
+  </select>
+</p>
+<div class="cards">
+  {% for card in cards %}
+    {% url 'elections:overview' 'assembly' card.election.state.slug as card_url %}
+    {% include 'elections/_election_card.html' with heading=card.election seats_label='Assembly Constituencies' url=card_url %}
+  {% endfor %}
+</div>
+{% endblock %}

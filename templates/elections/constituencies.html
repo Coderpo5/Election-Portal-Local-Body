@@ -1,0 +1,45 @@
+{% extends 'elections/base.html' %}
+{% load numbers %}
+{% block title %}Constituencies - {{ scope.area_name }} {{ scope.election.year }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ scope.title }}
+  <span><a href="{{ scope.url }}"><b>{{ scope.area_name }}</b></a>{% if party %} - {{ party.name }}{% endif %}{% if status %} ({{ status }}){% endif %}</span>
+</h1>
+<form class="page-tools">
+  {% if party %}<input type="hidden" name="party" value="{{ party.code }}">{% endif %}
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ search }}" placeholder="Constituency or winner" aria-label="Search">
+  <button>Search</button>
+  {% if party or search or status %}<a href="{{ scope.constituencies_url }}">Show all</a>{% endif %}
+</form>
+<div class="scroll">
+  <table class="grid-table">
+    <thead>
+      <tr>
+        <th>Constituency</th><th>No.</th>{% if not scope.state %}<th>State</th>{% endif %}
+        <th>Leading Candidate</th><th>Leading Party</th><th>Trailing Candidate</th><th>Trailing Party</th><th>Margin</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for seat in page %}
+      <tr>
+        <td><a href="{{ seat.get_absolute_url }}">{{ seat.name }}</a></td><td>{{ seat.number }}</td>{% if not scope.state %}<td>{{ seat.state }}</td>{% endif %}
+        <td>{{ seat.leader.name|default:'-' }}</td><td>{{ seat.leader.party.name|default:'-' }}</td>
+        <td>{{ seat.runner_up.name|default:'-' }}</td><td>{{ seat.runner_up.party.name|default:'-' }}</td>
+        <td>{{ seat.margin|indian }}</td>
+        <td>{% if not seat.declared %}Counting{% elif seat.leader and not seat.runner_up %}Unopposed{% else %}Declared{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9">No constituencies found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pages" aria-label="Pages">
+  {% for number in page.paginator.page_range %}
+  <a href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ number }}"{% if number == page.number %} aria-current="page"{% endif %}>{{ number }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% endblock %}
