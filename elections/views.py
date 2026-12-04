@@ -1,38 +1,37 @@
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
-from results.models import Election as LocalElection
-from results.models import Front, Ward
-
+from .home import bye_elections, election_card
 from .models import Election, Party, State
-from .scope import Scope, count_party_seats
+from .scope import Scope
 
-CARD_PARTIES = 5          # parties listed on a summary card
 CHART_PARTIES = 8         # parties named in a chart; the rest are "Others"
 OTHERS_COLOR = '#D5D9E0'
 PAGE_SIZE = 20
-
-
-def home(request):
-    parliament = Election.objects.filter(kind=Election.Kind.PARLIAMENT).first()
-    assemblies = latest_assemblies()
-    return render(request, 'elections/home.html', {
-        'parliament': parliament and election_card(parliament),
-        'assemblies': assemblies[:CARD_PARTIES],
-        'assembly_count': len(assemblies),
-        'local': local_body_card(),
-    })
+ROUNDS_SHOWN = 12  # round buttons side by side
 
 
 def assembly(request):
     return render(request, 'elections/assembly.html', {
-        'cards': [election_card(election) for election in latest_assemblies()],
+        'cards': [election_card(election) for election in Election.latest_assemblies()],
     })
+
+
+def local_bodies(request):
+    states = sorted(State.objects.all(), key=lambda state: state.slug != 'kerala')  # Kerala first
+    return render(request, 'elections/local_bodies.html', {'states': states})
+
+
+def local_body(request, area):
+    """A state without results yet. Kerala's address is served by the results app."""
+    return render(request, 'elections/coming_soon.html', {'state': get_object_or_404(State, slug=area)})
 
 
 def overview(request, kind, area):
     scope = Scope.find(kind, area)
+    if scope.election.is_bye:
+        return bye_elections(request, scope.election)
     seats = list(scope.seats_with_results)
     parties = scope.party_seats()
     return render(request, 'elections/overview.html', {
@@ -42,7 +41,7 @@ def overview(request, kind, area):
         'majority': len(seats) // 2 + 1 if len(seats) > 2 else None,
         'seats': seats,
         'states': State.objects.filter(
-            constituencies__election=scope.election).distinct() if scope.is_parliament else None,
+            constituencies__election=scope.election).distinct() if scope.election.is_parliament else None,
         'map_seats': {seat.map_key: map_seat(seat) for seat in seats},
         'seat_chart': chart_slices([(row['party'], row['total']) for row in parties]),
         'vote_chart': chart_slices(scope.party_votes()),
@@ -62,6 +61,7 @@ def constituencies(request, kind, area):
         seats = seats.filter(declared=status == 'won')
     if search := request.GET.get('q', '').strip():
         seats = seats.filter(Q(name__icontains=search) | Q(leader__name__icontains=search))
+    everything = scope.seats_with_results
     filters = request.GET.copy()
     filters.pop('page', None)
     return render(request, 'elections/constituencies.html', {
@@ -70,6 +70,8 @@ def constituencies(request, kind, area):
         'status': status,
         'search': search,
         'filters': filters.urlencode(),
+        'known': everything.filter(leader__isnull=False).count(),
+        'total': everything.count(),
         'page': Paginator(seats, PAGE_SIZE).get_page(request.GET.get('page')),
     })
 
@@ -80,6 +82,28 @@ def constituency(request, kind, area, number):
 
 def votes(request, kind, area, number):
     return render(request, 'elections/votes.html', seat_context(kind, area, number))
+
+
+def rounds(request, kind, area, number):
+    """One round of counting; the latest unless ?round= says otherwise."""
+    context = seat_context(kind, area, number)
+    counted = max((len(candidate.rounds) for candidate in context['candidates']), default=0)
+    chosen = request.GET.get('round', '')
+    current = min(max(int(chosen), 1), counted) if chosen.isdecimal() else counted
+    rows = []
+    for candidate in context['candidates'] if counted else []:
+        previous, votes = sum(candidate.rounds[:current - 1]), sum(candidate.rounds[current - 1:current])
+        rows.append({'candidate': candidate, 'previous': previous, 'votes': votes, 'total': previous + votes})
+    total = max(counted, context['seat'].total_rounds or 0)
+    pages = Paginator(range(1, total + 1), ROUNDS_SHOWN)
+    return render(request, 'elections/rounds.html', {
+        **context,
+        'rows': rows,
+        'totals': {key: sum(row[key] for row in rows) for key in ('previous', 'votes', 'total')},
+        'current': current,
+        'counted': counted,
+        'rounds': pages.get_page((current - 1) // ROUNDS_SHOWN + 1),
+    })
 
 
 def seat_context(kind, area, number):
@@ -103,37 +127,6 @@ def seat_context(kind, area, number):
         'total_evm': sum(candidate.evm_votes for candidate in candidates),
         'total_postal': sum(candidate.postal_votes for candidate in candidates),
         'uncontested': len(candidates) == 1,
-    }
-
-
-def latest_assemblies():
-    """The most recent assembly election of each state, newest first."""
-    latest = {}
-    for election in Election.objects.filter(kind=Election.Kind.ASSEMBLY).select_related('state'):
-        latest.setdefault(election.state_id, election)
-    return list(latest.values())
-
-
-def election_card(election):
-    parties = count_party_seats(election.constituencies)
-    return {
-        'election': election,
-        'parties': parties[:CARD_PARTIES],
-        'known': sum(row['total'] for row in parties),
-        'total': election.constituencies.count(),
-    }
-
-
-def local_body_card():
-    fronts = Front.objects.annotate(
-        won=Count('lead_wards', filter=Q(lead_wards__status=Ward.DECLARED)),
-        leading=Count('lead_wards', filter=Q(lead_wards__status=Ward.COUNTING)),
-    ).order_by('-won')
-    return {
-        'election': LocalElection.objects.first(),
-        'fronts': fronts,
-        'known': sum(front.won + front.leading for front in fronts),
-        'total': Ward.objects.count(),
     }
 
 

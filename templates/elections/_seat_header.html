@@ -8,5 +8,6 @@
   <nav>
     <a href="{{ seat.get_absolute_url }}"{% if view == 'cards' %} aria-current="page"{% endif %}>Candidates</a>
     <a href="{% url 'elections:votes' scope.election.kind seat.state.slug seat.number %}"{% if view == 'votes' %} aria-current="page"{% endif %}>Votes</a>
+    <a href="{% url 'elections:rounds' scope.election.kind seat.state.slug seat.number %}"{% if view == 'rounds' %} aria-current="page"{% endif %}>Rounds</a>
   </nav>
 </div>

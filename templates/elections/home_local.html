@@ -1,0 +1,26 @@
+{% extends 'elections/base.html' %}
+{% load numbers %}
+{% block content %}
+<h1 class="page-title">General Election to Local Bodies: Trends &amp; Results {{ period }}</h1>
+{% for election in elections %}
+<section class="local-state">
+  {% if election.state.slug == 'kerala' %}
+  <div class="frames">
+    <a class="frame frame-wide" href="{% url 'results:index' %}"><span><strong>Kerala Local Body Wards</strong><b>{{ total|indian }}</b></span></a>
+  </div>
+  <div class="cards cards-live">
+    {% for card in cards %}
+      {% url 'results:index' as kerala_url %}
+      {% with url=kerala_url|add:'?type='|add:card.type %}
+        {% include 'elections/_election_card.html' with heading=card.name seats_label='Wards' column='Fronts' %}
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="frames">
+    <a class="frame frame-wide" href="{% url 'elections:local-body' election.state.slug %}"><span><strong>{{ election.state }} Local Bodies</strong><em class="counting">Counting <i></i> in progress</em></span></a>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

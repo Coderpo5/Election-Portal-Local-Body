@@ -1,0 +1,11 @@
+{% extends 'elections/base.html' %}
+{% block content %}
+<h1 class="page-title">General Election to Assembly Constituencies: Trends &amp; Results {{ period }}</h1>
+{% include 'elections/_tabs.html' %}
+<div class="cards cards-live">
+  {% for card in cards %}
+    {% url 'elections:overview' 'assembly' card.election.state.slug as card_url %}
+    {% include 'elections/_election_card.html' with heading=card.election.state seats_label='Assembly Constituencies' url=card_url %}
+  {% endfor %}
+</div>
+{% endblock %}

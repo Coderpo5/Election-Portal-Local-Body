@@ -2,15 +2,16 @@
 <article class="ribbon-card">
   <h2>{{ heading }}</h2>
   <div class="ribbon-body">
-    <p class="seat-count"><span>{{ seats_label }}</span><b>{{ card.known|indian }}/{{ card.total|indian }}</b></p>
+    <p class="seat-count"><span>{{ seats_label }}</span><b>{% if card.known %}{{ card.known|indian }}/{% endif %}{{ card.total|indian }}</b></p>
     <table class="mini-table">
-      <thead><tr><th>Parties</th><th>Leading</th><th>Won</th></tr></thead>
+      <thead><tr><th>{{ column|default:'Parties' }}</th><th>Leading</th><th>Won</th></tr></thead>
       <tbody>
-        {% for row in card.parties %}
-        <tr><td title="{{ row.party.name }}"><i class="dot" style="background:{{ row.party.color }}"></i>{{ row.party }}</td><td>{{ row.leading }}</td><td>{{ row.won }}</td></tr>
-        {% endfor %}
+        {% if card.known %}{% for row in card.parties %}
+        <tr><td title="{{ row.party.name }}"><i class="dot" style="background:{{ row.party.color }}"></i>{{ row.party }}</td><td>{{ row.leading|indian }}</td><td>{{ row.won|indian }}</td></tr>
+        {% endfor %}{% endif %}
       </tbody>
     </table>
+    {% if not card.known %}<p class="counting">Counting <i></i> in progress</p>{% endif %}
     <a class="details" href="{{ url }}">Details &rsaquo;</a>
   </div>
 </article>

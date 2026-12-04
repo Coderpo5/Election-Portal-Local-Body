@@ -1,0 +1,31 @@
+{% extends 'elections/base.html' %}
+{% load numbers %}
+{% block title %}Round {{ current }} - {{ seat.name }} ({{ seat.state }}) {{ scope.election.year }}{% endblock %}
+{% block content %}
+{% include 'elections/_seat_header.html' with view='rounds' %}
+{% if rows %}
+<nav class="rounds" aria-label="Rounds">
+  {% if rounds.has_previous %}<a class="arrow" href="?round={{ rounds.start_index|add:-1 }}" aria-label="Earlier rounds">&#10094;</a>{% endif %}
+  {% for number in rounds %}
+  {% if number <= counted %}<a href="?round={{ number }}"{% if number == current %} aria-current="page"{% endif %}>R{{ number }}</a>{% else %}<span>R{{ number }}</span>{% endif %}
+  {% endfor %}
+  {% if rounds.has_next and rounds.end_index < counted %}<a class="arrow" href="?round={{ rounds.end_index|add:1 }}" aria-label="Later rounds">&#10095;</a>{% endif %}
+</nav>
+<div class="scroll">
+  <table class="grid-table">
+    <thead>
+      <tr><th colspan="5" class="round-title">Round {{ current }} (EVM Votes)</th></tr>
+      <tr><th>Candidate</th><th>Party</th><th class="num">Votes Brought From<br>Previous Rounds</th><th class="num">Current Round</th><th class="num">Total</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr><td>{{ row.candidate.name }}</td><td>{{ row.candidate.party.name }}</td><td class="num">{{ row.previous|indian }}</td><td class="num">{{ row.votes|indian }}</td><td class="num">{{ row.total|indian }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><th></th><th>Total</th><td class="num">{{ totals.previous|indian }}</td><td class="num">{{ totals.votes|indian }}</td><td class="num">{{ totals.total|indian }}</td></tr></tfoot>
+  </table>
+</div>
+{% else %}
+<p class="notice">{% if seat.declared %}Round-wise votes are not available for this seat. See the <a href="{% url 'elections:votes' scope.election.kind seat.state.slug seat.number %}">final votes</a>.{% else %}No round has been counted yet.{% endif %}</p>
+{% endif %}
+{% endblock %}

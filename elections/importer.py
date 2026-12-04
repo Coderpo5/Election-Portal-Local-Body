@@ -54,9 +54,9 @@ class ResultsImporter:
     def import_election(self, state_name, year):
         state = get_state(state_name) if state_name else None
         seats = self.rows(self.seats_table, state_name, year)
-        Election.objects.filter(kind=self.kind, state=state, year=year).delete()
-        election = Election.objects.create(
-            kind=self.kind, state=state, year=year, source_url=seats[0]['source'] or '')
+        election, _ = Election.objects.update_or_create(
+            kind=self.kind, state=state, year=year, defaults={'source_url': seats[0]['source'] or ''})
+        election.constituencies.all().delete()
 
         previous = self.previous_winners(state_name, year)
         constituencies = {}

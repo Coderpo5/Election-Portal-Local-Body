@@ -7,7 +7,24 @@ from the database.
 | --- | --- | --- |
 | Parliament | `/parliament/india/` | Lok Sabha 2024, for India or one state |
 | State assembly | `/assembly/` | The latest general election in each of 31 states and union territories |
-| Local body | `/local-body/` | Kerala 2025 |
+| Local body | `/local-body/` | Kerala 2025; every other state opens a "Coming soon" page |
+
+### Choosing what the home page shows
+
+In the admin, open **Elections** under the *Elections* section and tick **Under way** for each
+election being counted. The home page picks its layout from what is ticked:
+
+| Under way | Home page |
+| --- | --- |
+| Parliament, with or without assemblies and bye-elections | Large parliament box, then one box per state |
+| Assemblies, with or without bye-elections | One card per state, with tabs for bye-elections |
+| Bye-elections only | One box per seat |
+| Local bodies only | Totals and one card per type of local body |
+| Nothing | A message, with links to past results |
+
+To start a new election, add it there. Its seats are copied from the previous election and show
+"Counting in progress" until results are entered. To enter them, open a seat under **Constituencies** and type
+each candidate's votes per round, such as `3209,3350`; totals and the leader are worked out. For bye-elections, choose the seats on the same form.
 
 ## Setup
 
@@ -94,7 +111,13 @@ hatched on the map. Importing an election again replaces edits made to it.
 
 - **Results:** [india-lok-sabha-results](https://github.com/sameerumralkar/india-lok-sabha-results),
   built from the Election Commission of India's statistical reports. It has final
-  votes only, so there are no round-wise pages.
+  votes only.
+- **Round-wise votes:** for the October 2026 assembly bye-elections, the Election Commission's
+  results site. For other seats they are worked out from the booth-wise results (Form 20) on the
+  state Chief Electoral Officers' sites, taking 14 booths a round. For parliament, round 1 is the
+  first assembly segment's first 14 booths, round 2 the second segment's, and so on. A seat has them only if its booths add up to every candidate's EVM votes. Many
+  states publish Form 20 only as scans, which are not included. Importing an election again
+  removes its rounds; reload the fixture to get them back.
 - **Assembly boundaries:** [DataMeet](https://github.com/datameet/maps), CC BY 2.5 India.
 - **Assam and J&K assembly boundaries**, which were redrawn later: Wikimedia Commons maps of
   [Assam](https://commons.wikimedia.org/wiki/File:Wahlkreise_zur_Vidhan_Sabha_von_Assam_(2023-).svg) and
@@ -154,7 +177,7 @@ Its pages load their data from a JSON API.
 
 #### API
 
-All endpoints are under `/local-body`, are `GET` and accept `type=G|B|D|M|C` to limit results to one
+All endpoints are under `/local-body/kerala`, are `GET` and accept `type=G|B|D|M|C` to limit results to one
 local body type where it makes sense.
 
 | Endpoint | Returns |
